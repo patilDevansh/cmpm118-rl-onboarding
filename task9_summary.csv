@@ -1,0 +1,3 @@
+algorithm,status,episodes,mean_reward
+ppo,ok,2,-52.27389065652337
+dqn,ok,2,-62.090112515181914
