@@ -2,7 +2,7 @@
 
 Example: python benchmark.py --profile smoke
 Runs the two from-scratch agents, gathers episode reward CSVs, and creates a
-comparison plot. Use --profile full on a healthy Nautilus GPU.
+comparison plot. Use --profile baseline or refined for longer runs.
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ import numpy as np
 
 
 PROFILES = {
-    "smoke": {"ppo_updates": 1, "ppo_steps": 2048, "dqn_steps": 2048},
-    "baseline": {"ppo_updates": 20, "ppo_steps": 2048, "dqn_steps": 50_000},
-    "refined": {"ppo_updates": 50, "ppo_steps": 2048, "dqn_steps": 100_000},
+    "smoke": {"ppo_updates": 1, "ppo_steps": 2048, "dqn_steps": 2048, "epsilon_decay": 50_000},
+    "baseline": {"ppo_updates": 20, "ppo_steps": 2048, "dqn_steps": 50_000, "epsilon_decay": 50_000},
+    "refined": {"ppo_updates": 20, "ppo_steps": 2048, "dqn_steps": 50_000, "epsilon_decay": 20_000},
 }
 
 
@@ -42,7 +42,7 @@ def main() -> None:
     root = Path(__file__).resolve().parent; args.output = args.output.resolve(); args.output.mkdir(parents=True, exist_ok=True)
     jobs = [("ppo", ["ppo_from_scratch.py", "--updates", str(cfg["ppo_updates"]), "--steps", str(cfg["ppo_steps"]), "--output", str(args.output / "ppo")])]
     if not args.skip_dqn:
-        jobs.append(("dqn", ["dqn_from_scratch.py", "--steps", str(cfg["dqn_steps"]), "--output", str(args.output / "dqn")]))
+        jobs.append(("dqn", ["dqn_from_scratch.py", "--steps", str(cfg["dqn_steps"]), "--epsilon-decay", str(cfg["epsilon_decay"]), "--output", str(args.output / "dqn")]))
     rows = []
     for name, command in jobs:
         run = subprocess.run([sys.executable, *command], cwd=root, text=True, capture_output=True)
